@@ -2,7 +2,8 @@ Website Landing Page UKM Musik Nu-Tasi UNUGIRI
 
 Repositori ini berisi kode sumber untuk website landing page resmi **Unit Kegiatan Mahasiswa (UKM) Musik Nu-Tasi** di Universitas Nahdlatul Ulama Sunan Giri (UNUGIRI). Website ini dirancang dengan gaya modern, responsif, dan dinamis untuk mewadahi kreativitas, informasi kegiatan, serta semangat bermusik para mahasiswa.
 
-🌐 Live Demo / Kunjungi Website:[https://ukm-musik-nutasi-375995093548.asia-southeast1.run.app](https://www.google.com/search?q=https://ukm-musik-nutasi-375995093548.asia-southeast1.run.app)
+🌐 Live Demo / Kunjungi Website:
+(https://ukm-musik-nutasi-375995093548.asia-southeast1.run.app/)
 
 ---
 

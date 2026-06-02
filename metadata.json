@@ -1,0 +1,6 @@
+{
+  "name": "UKM Musik Nutasi",
+  "description": "Sistem Manajemen UKM Musik Nutasi: Jadwal Latihan, Profil Anggota, Peminjaman Inventaris Alat Musik, Dashboard Sekretaris Real-Time, Laporan Inventaris Otomatis, Notifikasi Otomatis, dan Arsip Dokumen Digital.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

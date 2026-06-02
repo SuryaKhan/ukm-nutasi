@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "Member": {
+      "title": "Member",
+      "description": "Active profile of UKM Musik Nutasi member",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "nim": { "type": "string" },
+        "role": { "type": "string", "enum": ["Ketua", "Wakil Ketua", "Sekretaris", "Bendahara", "Anggota Aktif", "Alumni"] },
+        "instrument": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "joinedDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Aktif", "Non-Aktif"] }
+      },
+      "required": ["id", "name", "nim", "role", "instrument", "phone", "email", "joinedDate", "status"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "UKM Musik Nutasi practice session or meeting event schedule",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["Latihan Rutin", "Latihan Bersama", "Rapat Pengurus", "Event / Manggung", "Evaluasi"] },
+        "dateTime": { "type": "string" },
+        "location": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["Akan Datang", "Sedang Berlangsung", "Selesai", "Dibatalkan"] }
+      },
+      "required": ["id", "title", "type", "dateTime", "location", "description", "status"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "UKM Musik Nutasi musical instrument asset",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "type": { "type": "string" },
+        "condition": { "type": "string", "enum": ["Baik", "Rusak Ringan", "Rusak Berat"] },
+        "status": { "type": "string", "enum": ["Tersedia", "Dipinjam", "Perawatan"] },
+        "registeredDate": { "type": "string" }
+      },
+      "required": ["id", "name", "brand", "type", "condition", "status", "registeredDate"]
+    },
+    "BorrowingLog": {
+      "title": "BorrowingLog",
+      "description": "UKM Musik Nutasi inventory borrowing transaction log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "inventoryId": { "type": "string" },
+        "inventoryName": { "type": "string" },
+        "borrowerName": { "type": "string" },
+        "borrowerNim": { "type": "string" },
+        "borrowerPhone": { "type": "string" },
+        "borrowDate": { "type": "string" },
+        "returnDeadline": { "type": "string" },
+        "returnDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Sudah Kembali", "Aktif", "Terlambat"] },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "inventoryId", "inventoryName", "borrowerName", "borrowerNim", "borrowerPhone", "borrowDate", "returnDeadline", "status"]
+    },
+    "DocArchive": {
+      "title": "DocArchive",
+      "description": "UKM Musik Nutasi digital document archive and report record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["Notulensi Rapat", "Proposal Kegiatan", "Laporan Kegiatan", "Surat Keluar/Masuk"] },
+        "date": { "type": "string" },
+        "content": { "type": "string" },
+        "authorName": { "type": "string" },
+        "tags": { "type": "array" }
+      },
+      "required": ["id", "title", "type", "date", "content", "authorName", "tags"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "UKM Musik Nutasi notification alert",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["schedule", "borrowing", "general", "system"] },
+        "severity": { "type": "string", "enum": ["info", "warning", "danger", "success"] },
+        "timestamp": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "relatedId": { "type": "string" }
+      },
+      "required": ["id", "title", "message", "type", "severity", "timestamp", "isRead"]
+    }
+  },
+  "firestore": {
+    "/members/{memberId}": {
+      "schema": "Member",
+      "description": "Collection of UKM active member profiles"
+    },
+    "/schedules/{scheduleId}": {
+      "schema": "Schedule",
+      "description": "Collection of UKM schedules and practice sessions"
+    },
+    "/inventory/{inventoryId}": {
+      "schema": "InventoryItem",
+      "description": "Collection of UKM registered musical instruments and sound systems"
+    },
+    "/borrowingLogs/{logId}": {
+      "schema": "BorrowingLog",
+      "description": "Collection of instrument loans and circulation history logs"
+    },
+    "/documents/{documentId}": {
+      "schema": "DocArchive",
+      "description": "Collection of digital document archives, proposals, and logs"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "AppNotification",
+      "description": "Collection of secretary notification alerts"
+    }
+  }
+}

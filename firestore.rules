@@ -1,0 +1,150 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default Deny Catch-all Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Validation Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- COLLECTION VALIDATORS ---
+
+    // 1. Members Validation Blueprint
+    function isValidMember(data) {
+      return data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.nim is string && data.nim.size() >= 3 && data.nim.size() <= 30
+        && data.role is string && (data.role == "Ketua" || data.role == "Wakil Ketua" || data.role == "Sekretaris" || data.role == "Bendahara" || data.role == "Anggota Aktif" || data.role == "Alumni")
+        && data.instrument is string && data.instrument.size() <= 60
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 20
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 100
+        && data.joinedDate is string && data.joinedDate.size() == 10
+        && data.status is string && (data.status == "Aktif" || data.status == "Non-Aktif")
+        && (data.keys().hasAll(['id', 'name', 'nim', 'role', 'instrument', 'phone', 'email', 'joinedDate', 'status']) && data.keys().size() == 9);
+    }
+
+    match /members/{memberId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(memberId) && isValidMember(incoming());
+      allow update: if isSignedIn() && isValidId(memberId) && isValidMember(incoming());
+      allow delete: if isSignedIn() && isValidId(memberId);
+    }
+
+    // 2. Schedules Validation Blueprint
+    function isValidSchedule(data) {
+      return data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 150
+        && data.type is string && (data.type == "Latihan Rutin" || data.type == "Latihan Bersama" || data.type == "Rapat Pengurus" || data.type == "Event / Manggung" || data.type == "Evaluasi")
+        && data.dateTime is string && data.dateTime.size() >= 10 && data.dateTime.size() <= 25
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 100
+        && data.description is string && data.description.size() <= 1000
+        && data.status is string && (data.status == "Akan Datang" || data.status == "Sedang Berlangsung" || data.status == "Selesai" || data.status == "Dibatalkan")
+        && (data.keys().hasAll(['id', 'title', 'type', 'dateTime', 'location', 'description', 'status']) && data.keys().size() == 7);
+    }
+
+    match /schedules/{scheduleId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(scheduleId) && isValidSchedule(incoming());
+      allow update: if isSignedIn() && isValidId(scheduleId) && isValidSchedule(incoming());
+      allow delete: if isSignedIn() && isValidId(scheduleId);
+    }
+
+    // 3. Inventory Validation Blueprint
+    function isValidInventory(data) {
+      return data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 100
+        && data.type is string && data.type.size() >= 1 && data.type.size() <= 50
+        && data.condition is string && (data.condition == "Baik" || data.condition == "Rusak Ringan" || data.condition == "Rusak Berat")
+        && data.status is string && (data.status == "Tersedia" || data.status == "Dipinjam" || data.status == "Perawatan")
+        && data.registeredDate is string && data.registeredDate.size() == 10
+        && (data.keys().hasAll(['id', 'name', 'brand', 'type', 'condition', 'status', 'registeredDate']) && data.keys().size() == 7);
+    }
+
+    match /inventory/{inventoryId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(inventoryId) && isValidInventory(incoming());
+      allow update: if isSignedIn() && isValidId(inventoryId) && isValidInventory(incoming());
+      allow delete: if isSignedIn() && isValidId(inventoryId);
+    }
+
+    // 4. BorrowingLogs Validation Blueprint
+    function isValidBorrowingLog(data) {
+      return data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.inventoryId is string && data.inventoryId.size() >= 1 && data.inventoryId.size() <= 128
+        && data.inventoryName is string && data.inventoryName.size() >= 1 && data.inventoryName.size() <= 100
+        && data.borrowerName is string && data.borrowerName.size() >= 1 && data.borrowerName.size() <= 100
+        && data.borrowerNim is string && data.borrowerNim.size() >= 3 && data.borrowerNim.size() <= 30
+        && data.borrowerPhone is string && data.borrowerPhone.size() >= 5 && data.borrowerPhone.size() <= 20
+        && data.borrowDate is string && data.borrowDate.size() == 10
+        && data.returnDeadline is string && data.returnDeadline.size() == 10
+        && (!data.keys().contains('returnDate') || data.returnDate == null || (data.returnDate is string && data.returnDate.size() == 10))
+        && data.status is string && (data.status == "Sudah Kembali" || data.status == "Aktif" || data.status == "Terlambat")
+        && (!data.keys().contains('notes') || data.notes is string && data.notes.size() <= 500)
+        && data.keys().hasAll(['id', 'inventoryId', 'inventoryName', 'borrowerName', 'borrowerNim', 'borrowerPhone', 'borrowDate', 'returnDeadline', 'status']);
+    }
+
+    match /borrowingLogs/{logId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(logId) && isValidBorrowingLog(incoming()) && exists(/databases/$(database)/documents/inventory/$(incoming().inventoryId));
+      allow update: if isSignedIn() && isValidId(logId) && isValidBorrowingLog(incoming());
+      allow delete: if isSignedIn() && isValidId(logId);
+    }
+
+    // 5. Document Archive Validation Blueprint
+    function isValidDoc(data) {
+      return data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 150
+        && data.type is string && (data.type == "Notulensi Rapat" || data.type == "Proposal Kegiatan" || data.type == "Laporan Kegiatan" || data.type == "Surat Keluar/Masuk")
+        && data.date is string && data.date.size() == 10
+        && data.content is string && data.content.size() <= 16000
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100
+        && data.tags is list && data.tags.size() <= 15
+        && (data.keys().hasAll(['id', 'title', 'type', 'date', 'content', 'authorName', 'tags']) && data.keys().size() == 7);
+    }
+
+    match /documents/{documentId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(documentId) && isValidDoc(incoming());
+      allow update: if isSignedIn() && isValidId(documentId) && isValidDoc(incoming());
+      allow delete: if isSignedIn() && isValidId(documentId);
+    }
+
+    // 6. Notifications Validation Blueprint
+    function isValidNotification(data) {
+      return data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 150
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 500
+        && data.type is string && (data.type == "schedule" || data.type == "borrowing" || data.type == "general" || data.type == "system")
+        && data.severity is string && (data.severity == "info" || data.severity == "warning" || data.severity == "danger" || data.severity == "success")
+        && data.timestamp is string && data.timestamp.size() >= 10 && data.timestamp.size() <= 25
+        && data.isRead is bool
+        && (!data.keys().contains('relatedId') || data.relatedId is string && data.relatedId.size() <= 128)
+        && data.keys().hasAll(['id', 'title', 'message', 'type', 'severity', 'timestamp', 'isRead']);
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(notificationId) && isValidNotification(incoming());
+      allow update: if isSignedIn() && isValidId(notificationId) && isValidNotification(incoming());
+      allow delete: if isSignedIn() && isValidId(notificationId);
+    }
+  }
+}
